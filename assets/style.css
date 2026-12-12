@@ -1,4 +1,4 @@
-/* One palette for the home page, both installation guides and the beta archive. */
+/* Shared palette for all pages. */
 :root {
   color-scheme: light;
   --bg-grouped: #f5f7fc;
@@ -190,6 +190,45 @@ body { isolation: isolate; position: relative }
 .hero-art::before {
   content: ""; position: absolute; inset: 93% 20% -4% 29%;
   border-radius: 50%; background: radial-gradient(closest-side,var(--ground),transparent); filter: blur(6px);
+}
+
+/* The custom 404 also works at deeply nested URLs. */
+.missing-page {
+  min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column;
+}
+.missing-page::before {
+  content: ""; position: absolute; z-index: -1; inset: 0;
+  background: linear-gradient(transparent 25%,var(--bg-grouped) 83%),
+    radial-gradient(ellipse at 50% 32%,var(--veil-mobile),transparent 63%),
+    var(--sky-art) center top / cover no-repeat;
+}
+.missing-main {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; padding-block: clamp(32px,5vh,72px) clamp(44px,9vh,112px);
+}
+.missing-art { width: min(100%,42rem,87vh); position: relative; margin-bottom: clamp(30px,5vh,60px) }
+.missing-art img { display: block; width: 100%; height: auto; filter: drop-shadow(0 16px 21px #153bc422) }
+.missing-art::before {
+  content: ""; position: absolute; inset: 92% 6% -8%; filter: blur(7px);
+  background: radial-gradient(ellipse 20% 45% at 20% 50%,var(--ground),transparent),
+    radial-gradient(ellipse 12% 35% at 50% 50%,var(--ground),transparent),
+    radial-gradient(ellipse 20% 45% at 80% 50%,var(--ground),transparent);
+}
+.missing-main h1 { font-size: clamp(min(2.25rem,1.35rem + 6vw),4.7vw,4rem); line-height: 1.07 }
+.missing-main p { margin-top: 16px; max-width: 42ch; font-size: clamp(1.0625rem,1.55vw,1.3125rem); color: var(--sky-label); text-wrap: balance }
+.missing-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 30px }
+.missing-actions .button { min-height: 50px }
+@media (max-width: 30em) {
+  .missing-actions { width: min(100%,18rem); flex-direction: column; gap: 10px; margin-top: 24px }
+  .missing-main { padding-block: 42px 50px }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .missing-art img { animation: signal-arrival .85s ease-out }
+  @keyframes signal-arrival {
+    from { transform: translateY(12px) }
+    55% { transform: translateY(-5px) }
+    to { transform: translateY(0) }
+  }
 }
 
 /* Projects */
@@ -549,7 +588,7 @@ summary { line-height: 1.4; padding-block: 11px; font-weight: 600; min-height: 4
   .nav-wrap,.check-link { border-color: var(--separator); background: var(--bg-cell); backdrop-filter: none; -webkit-backdrop-filter: none }
 }
 @media (prefers-contrast: more) {
-  .hero::before,.product-page::before,.beta-page::before { display: none }
+  .hero::before,.product-page::before,.beta-page::before,.missing-page::before { display: none }
   :root,:root[data-theme] { --sky-label: var(--label); --label-2: var(--label); --placeholder: var(--label); --separator: var(--label) }
   .text-link,.project-links a,.compatibility a,.guide-sources a { text-decoration: underline }
 }

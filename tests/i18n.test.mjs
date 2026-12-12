@@ -62,8 +62,8 @@ test('translations preserve all dynamic placeholders', () => {
   }
 });
 
-test('both static pages default to English and keep language selection in the footer', async () => {
-  for (const path of ['../index.html', '../beta/index.html']) {
+test('all pages default to English and keep language selection in the footer', async () => {
+  for (const path of ['../index.html', '../beta/index.html', '../airport-rtw/index.html', '../feixiao/index.html', '../404.html']) {
     const html = await readFile(new URL(path, import.meta.url), 'utf8');
     assert.match(html, /<html lang="en"/);
     assert.match(html, /data-language-select aria-label="Language"/);

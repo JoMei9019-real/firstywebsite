@@ -1,4 +1,9 @@
 export const GERMAN = {
+  "404 — Page not found · JoMei9019": "404 — Seite nicht gefunden · JoMei9019",
+  "Good signal. Wrong page.": "Guter Empfang. Falsche Seite.",
+  "We couldn’t find the page at this address.": "Unter dieser Adresse gibt es keine Seite.",
+  "Back home": "Zur Startseite",
+  "Find your driver": "Treiber finden",
   "Open-source drivers for Realtek PCIe cards. Connect from the Wi-Fi menu or use Terminal.": "Open-Source-Treiber für Realtek-PCIe-Karten. Verbinde dich über das WLAN-Menü oder das Terminal.",
   "Explore drivers": "Zu den Treibern",
   "Choose your driver": "Wähle deinen Treiber",

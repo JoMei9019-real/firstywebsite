@@ -7,13 +7,14 @@ Responsive project website for **AirPort-RTW** and **Feixiao**, with direct rele
 The website is buildless HTML, CSS and JavaScript. Serve the repository root on **GitHub Pages** (branch `main`, folder `/ (root)`) or any static web host. The existing `CNAME` is retained. `.nojekyll` ensures the static files are served directly. No dependencies, server or credentials are needed.
 
 - `/`: driver comparison, card compatibility, stable downloads, changelog and support
+- `/404.html` is the bilingual GitHub Pages fallback for missing paths. Its artwork and navigation resolve from the root of the custom domain, even for nested requests.
 - `/beta/`: AirPort-RTW GitHub Actions artifacts
 - `/airport-rtw/`: AirPort-RTW overview and versioned installation guide, with update instructions and macOS-specific requirements
 - `/feixiao/`: bilingual installation tutorial for the Feixiao 1.1.0 packaged release, with matching-file guidance, OpenCore values, copied commands, local checklist and troubleshooting. The tutorial follows the current README/release; the older OPENCORE_GUIDE.txt is not used for unsupported USB or security claims. Both product pages are linked from homepage titles.
 - `/site/`: redirect to the homepage, preserving the old entry point
 - `/discord/` and `/discord.html`: existing Discord destination
 
-Relative asset URLs support both the custom domain and the GitHub Pages repository subpath.
+Regular pages use relative asset URLs for both the custom domain and GitHub Pages repository subpath. The error page assumes the site is hosted at the domain root.
 
 ## Appearance
 
@@ -21,7 +22,7 @@ Appearance defaults to **System** on every page and tracks `prefers-color-scheme
 
 ## Languages
 
-English is the default, including the static HTML served without JavaScript. The compact **EN / DE** selector in all four footers switches between English and German immediately. The choice is stored as `jomei-language` and applies across pages and return visits; disabled browser storage falls back gracefully.
+English is the default, including the static HTML served without JavaScript. The compact **EN / DE** selector in each footer switches between English and German immediately. The choice is stored as `jomei-language` and applies across pages and return visits. Disabled browser storage falls back gracefully.
 
 `assets/i18n.js` contains the German translations, locale-aware formatting and language selection. Static text, page metadata, accessibility labels, theme controls and API error messages are translated. Dynamic release and artifact interfaces rerender in the selected language without another API request or losing the selected project/version or beta search/filter. Release notes, commit titles, versions and filenames remain as published on GitHub.
 

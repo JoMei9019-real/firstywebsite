@@ -22,7 +22,8 @@ test('checker follows the published hardware table and language without querying
     set textContent(text) { this.text = text; },
     append(node) { this.text += ' ' + node.textContent; },
   };
-  const fields = { '#card-model': model, '#card-result': result, '#card-picker': { hidden: true } };
+  const prompt = {};
+  const fields = { '#card-model': model, '#card-prompt': prompt, '#card-result': result, '#card-picker': { hidden: true } };
   let refresh;
   globalThis.document = {
     querySelector: key => fields[key],
@@ -33,11 +34,17 @@ test('checker follows the published hardware table and language without querying
   context.after(() => { delete globalThis.document; setLanguage('en', { persist: false }); });
   initCompatibility();
   assert.equal(fields['#card-picker'].hidden, false);
+  const menu = page.match(/<select id="card-model"[^>]*>([\s\S]*?)<\/select>/)[1];
+  assert.doesNotMatch(menu, /Choose your model|value=""/);
+  assert.match(page, /id="card-prompt"[^>]*>Choose your model<\/span>/);
+  assert.equal(model.selectedIndex, -1);
+  assert.equal(prompt.hidden, false);
   const models = [...page.matchAll(/<option>(RTL\w+)<\/option>/g)].map(m => m[1]);
   assert.equal(models.length, 5);
   for (const card of models) {
     model.value = card;
     model.change();
+    assert.equal(prompt.hidden, true);
     assert.ok(result.text.includes('AirPort-RTW 1.3.0 and Feixiao 1.1.0'));
     const ids = result.text.match(/10ec:\w+/g) || [];
     const row = guide.split('<tr>').find(row => row.split('</tr>')[0].includes(card));
@@ -52,5 +59,6 @@ test('checker follows the published hardware table and language without querying
   }
   model.value = '';
   model.change();
+  assert.equal(prompt.hidden, false);
   assert.equal(result.text, '');
 });

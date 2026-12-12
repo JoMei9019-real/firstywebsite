@@ -29,8 +29,12 @@ export function cardSupport(model) {
 
 export function initCompatibility() {
   const model = document.querySelector('#card-model');
+  const prompt = document.querySelector('#card-prompt');
   const result = document.querySelector('#card-result');
+  // Keep the prompt outside the native menu, with no adapter preselected.
+  model.selectedIndex = -1;
   function render() {
+    prompt.hidden = Boolean(model.value);
     result.textContent = cardSupport(model.value);
     if (!model.value) return;
     const ids = airportIds.get(model.value);

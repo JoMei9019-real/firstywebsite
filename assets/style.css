@@ -238,7 +238,9 @@ body { isolation: isolate; position: relative }
 .compatibility img { display: block; width: 100%; max-width: 310px; height: auto; justify-self: center; filter: drop-shadow(0 14px 18px #17204b2b) }
 #card-picker { margin-top: 18px }
 #card-picker label { display: block; font-size: .9375rem; font-weight: 600; margin-bottom: 6px }
-#card-model { width: min(100%,340px); background-color: var(--bg-grouped) }
+.card-field { display: grid; grid-template-columns: minmax(0,1fr); width: min(100%,340px) }
+#card-model { grid-area: 1 / 1; width: 100%; background-color: var(--bg-grouped) }
+#card-prompt { grid-area: 1 / 1; align-self: center; padding-inline: 13px 36px; font-size: 1rem; pointer-events: none }
 #card-result:not(:empty) { background: var(--accent-soft); padding: 16px; border-radius: 14px; margin-top: 16px }
 #card-result code,#card-result small { display: block; color: var(--label-2); margin-top: 5px; font-size: .875rem; overflow-wrap: anywhere }
 
@@ -459,7 +461,7 @@ summary { line-height: 1.4; padding-block: 11px; font-weight: 600; min-height: 4
   .project-description { font-size: 1rem }
   .compatibility { margin-top: 16px; gap: 16px; grid-template-columns: minmax(0,1fr); background: var(--bg-cell) }
   .compatibility img { display: none }
-  #card-model { width: 100% }
+  .card-field { width: 100% }
   .support-links { padding-inline: 8px }
   .release-explorer { gap: 0 }
   .release-sidebar { position: static; padding: 18px 16px 6px; display: grid; align-items: center; grid-template-columns: 1fr auto; gap: 4px 8px }

@@ -23,12 +23,12 @@ test('light and dark text, actions and status colors meet 4.5:1', () => {
       assert.ok(ratio >= 4.5, `${selector} ${fg} on ${bg} has contrast ${ratio}`);
     }
     for (const bg of ['bg-cell', 'bg-grouped', 'fill-2']) {
-      for (const fg of ['label', 'label-2', 'accent-text', 'blue', 'placeholder']) check(fg, bg);
+      for (const fg of ['label', 'label-2', 'accent-text', 'violet', 'placeholder']) check(fg, bg);
     }
     check('white', 'accent-fill');
-    check('white', 'blue-fill');
-    check('accent-text', 'mint');
-    check('blue', 'sky');
+    check('white', 'violet-fill');
+    check('accent-text', 'accent-soft');
+    check('violet', 'violet-soft');
     check('warning', 'warning-bg');
     check('label', 'warning-bg');
     check('accent-text', 'warning-bg');

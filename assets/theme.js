@@ -11,7 +11,7 @@
   const apply = () => {
     root.dataset.appearance = appearance;
     root.dataset.theme = appearance === 'system' ? (media?.matches ? 'dark' : 'light') : appearance;
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', root.dataset.theme === 'dark' ? '#101312' : '#ffffff');
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', root.dataset.theme === 'dark' ? '#0b1120' : '#edf5ff');
     document.dispatchEvent(new Event('themechange'));
   };
   // Old binary preferences intentionally do not suppress the new System default.

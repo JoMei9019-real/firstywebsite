@@ -6,7 +6,7 @@ Responsive project website for **AirPort-RTW** and **Feixiao**, with direct rele
 
 The website is buildless HTML, CSS and JavaScript. Serve the repository root on **GitHub Pages** (branch `main`, folder `/ (root)`) or any static web host. The existing `CNAME` is retained. `.nojekyll` ensures the static files are served directly. No dependencies, server or credentials are needed.
 
-- `/`: project presentation, stable downloads, changelog and support
+- `/`: driver comparison, card compatibility, stable downloads, changelog and support
 - `/beta/`: AirPort-RTW GitHub Actions artifacts
 - `/airport-rtw/`: AirPort-RTW overview and versioned installation guide, with update instructions and macOS-specific requirements
 - `/feixiao/`: bilingual installation tutorial for the Feixiao 1.1.0 packaged release, with matching-file guidance, OpenCore values, copied commands, local checklist and troubleshooting. The tutorial follows the current README/release; the older OPENCORE_GUIDE.txt is not used for unsupported USB or security claims. Both product pages are linked from homepage titles.
@@ -21,7 +21,7 @@ Appearance defaults to **System** on every page and tracks `prefers-color-scheme
 
 ## Languages
 
-English is the default, including the static HTML served without JavaScript. The compact **EN / DE** selector in the homepage and beta footers switches between English and German immediately. The choice is stored as `jomei-language` and applies across pages and return visits; disabled browser storage falls back gracefully.
+English is the default, including the static HTML served without JavaScript. The compact **EN / DE** selector in all four footers switches between English and German immediately. The choice is stored as `jomei-language` and applies across pages and return visits; disabled browser storage falls back gracefully.
 
 `assets/i18n.js` contains the German translations, locale-aware formatting and language selection. Static text, page metadata, accessibility labels, theme controls and API error messages are translated. Dynamic release and artifact interfaces rerender in the selected language without another API request or losing the selected project/version or beta search/filter. Release notes, commit titles, versions and filenames remain as published on GitHub.
 
@@ -34,7 +34,9 @@ When adding interface text, use English in the HTML, add the German equivalent t
 - `JoMei9019-real/AirPort-RTW`
 - `JoMei9019-real/Feixiao`
 
-The project cards use GitHub's `/releases/latest` designation. The release explorer loads up to 100 releases per page, filters drafts and prereleases, and offers older pages when available. Selecting a version changes its release notes **and its associated download files together**. Release notes remain in the language used on GitHub. No versions, release notes or asset filenames are hardcoded.
+The project cards use GitHub's `/releases/latest` designation. The release explorer loads up to 100 releases per page, filters drafts and prereleases, and offers older pages when available. Selecting a version changes its release notes **and its associated download files together**. Release notes remain in the language used on GitHub. The release explorer gets versions, notes and filenames directly from GitHub.
+
+The card checker at `/#compatibility` describes the same tagged versions as the two installation guides. When updating a guide, review the [AirPort-RTW hardware list](https://github.com/JoMei9019-real/AirPort-RTW/tree/v1.3.0) and [Feixiao hardware list](https://github.com/JoMei9019-real/Feixiao/tree/v1.1.0) and update the model options, PCI IDs, support notes and translations together. The checker works locally and never reads device information.
 
 To publish a new stable version, publish a GitHub Release in the corresponding project and attach the built files. Mark it as the latest release on GitHub when appropriate. The website discovers the update automatically, with a maximum normal cache interval of ten minutes. The refresh button requests fresh data immediately.
 
@@ -71,6 +73,7 @@ For a local static preview, serve the repository root using your preferred stati
 
 - `index.html`: homepage content and layout
 - `assets/style.css`: responsive design and theme tokens
+- `assets/compatibility.js`: versioned chipset guidance for the card selector
 - `assets/app.js`: release explorer and downloads
 - `assets/github.js`: repositories, API, cache and artifact filtering
 - `assets/shared.js`: safe release-note formatting and shared UI

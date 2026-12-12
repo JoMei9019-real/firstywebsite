@@ -69,6 +69,13 @@ export function initTheme() {
   document.addEventListener('themechange', update);
   document.addEventListener('languagechange', update);
   update();
+  // Navigation can wrap at larger text sizes. Keep fragment targets below it.
+  const header = document.querySelector('.header');
+  if (header && typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(() => {
+      root.style.setProperty('--header-offset', Math.ceil(header.getBoundingClientRect().height) + 20 + 'px');
+    }).observe(header);
+  }
   const year = document.querySelector('[data-year]');
   if (year) year.textContent = new Date().getFullYear();
 }

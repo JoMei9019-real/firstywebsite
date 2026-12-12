@@ -1,9 +1,11 @@
+import { initCompatibility } from './compatibility.js';
 import { PROJECTS, github, repoURL, stableReleases, releaseAssets, primaryAsset, formatBytes } from './github.js';
 import { escapeHTML as e, safeURL, date, markdown, download, arrow, initTheme } from './shared.js';
 import { t, time, errorMessage, initLanguage } from './i18n.js';
 
 initLanguage();
 initTheme();
+initCompatibility();
 const states = {};
 let selected = 'airport';
 let loading = false;
@@ -27,7 +29,7 @@ function renderCard(key) {
   const asset = primaryAsset(release);
   badge.innerHTML = `<span class="status-dot"></span>${e(release.tag_name)}`;
   target.innerHTML = asset
-    ? `<a class="button ${key === 'airport' ? 'primary' : 'blue-button'} full" href="${e(safeURL(asset.browser_download_url))}">${download} ${e(t('Download {project}', { project: PROJECTS[key].name }))}</a><p class="download-meta">${e(release.tag_name)} <span>·</span> ${formatBytes(asset.size)} <span>·</span> ${e(date(release.published_at))}</p>`
+    ? `<a class="button primary full" href="${e(safeURL(asset.browser_download_url))}">${download} ${e(t('Download {project}', { project: PROJECTS[key].name }))}</a><p class="download-meta">${e(release.tag_name)} <span>·</span> ${formatBytes(asset.size)} <span>·</span> ${e(date(release.published_at))}</p>`
     : `<a class="button secondary full" href="${e(safeURL(release.html_url))}" target="_blank" rel="noopener noreferrer">${t('View release')} ${arrow}</a><p class="download-meta">${e(release.tag_name)} · ${t('No ready-to-download file is attached to this release.')}</p>`;
   if (state.stale) target.insertAdjacentHTML('beforeend', `<p class="cache-warning">${e(t('Cached data from {date}. Check GitHub for the latest version.', { date: date(state.time) }))}</p>`);
 }

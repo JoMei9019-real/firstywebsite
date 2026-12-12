@@ -86,3 +86,30 @@ export async function checkGuideRelease() {
     // The versioned guide and its download remain available offline.
   }
 }
+
+// Track the section at the reading edge, including jumps via fragment links.
+export function initGuideNavigation() {
+  const links = [...document.querySelectorAll('.guide-sidebar nav a[href^="#"]')];
+  const sections = links.map(link => document.getElementById(link.hash.slice(1)));
+  const header = document.querySelector('.header');
+  let current = -1;
+  let queued = false;
+  function update() {
+    queued = false;
+    const edge = Math.max(header.getBoundingClientRect().bottom + 32, window.innerHeight * .25);
+    const next = sections.findLastIndex(section => section && section.getBoundingClientRect().top <= edge);
+    if (next === current) return;
+    links[current]?.removeAttribute('aria-current');
+    links[next]?.setAttribute('aria-current', 'location');
+    current = next;
+  }
+  function schedule() {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(update);
+  }
+  window.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', schedule);
+  document.addEventListener('languagechange', schedule);
+  update();
+}

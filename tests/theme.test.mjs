@@ -36,7 +36,7 @@ test('defaults to system light/dark and follows live OS changes, ignoring old bi
     const page = boot({ dark, values: { 'jomei-theme': dark ? 'light' : 'dark' } });
     assert.equal(page.root.dataset.appearance, 'system');
     assert.equal(page.root.dataset.theme, dark ? 'dark' : 'light');
-    assert.equal(page.meta.content, dark ? '#101613' : '#f8faf7');
+    assert.equal(page.meta.content, dark ? '#101312' : '#ffffff');
     page.system(!dark);
     assert.equal(page.root.dataset.theme, dark ? 'light' : 'dark');
   }

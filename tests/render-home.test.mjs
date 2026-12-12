@@ -28,7 +28,7 @@ test('deployed home renders both English download buttons and dates, including a
   page.element('#version-select').value = '1';
   page.element('#version-select').trigger('change');
   assert.match(details(), /outdated-label[^>]*>Outdated/);
-  assert.match(details(), /Get latest release \(v1\.1\.0\) ↗/);
+  assert.match(details(), /Get latest release \(v1\.1\.0\) <svg/);
   assert.match(details(), /releases\/tag\/v1\.1\.0/);
   const requests = page.requests();
   page.language.setLanguage('de');

@@ -27,7 +27,7 @@ function renderCard(key) {
   const asset = primaryAsset(release);
   badge.innerHTML = `<span class="status-dot"></span>${e(release.tag_name)}`;
   target.innerHTML = asset
-    ? `<a class="button ${key === 'airport' ? 'primary' : 'blue-button'} full" href="${e(safeURL(asset.browser_download_url))}">${download} ${e(t('Download {project}', { project: PROJECTS[key].name }))} <span class="button-end">↓</span></a><p class="download-meta">${e(release.tag_name)} <span>·</span> ${formatBytes(asset.size)} <span>·</span> ${e(date(release.published_at))}</p>`
+    ? `<a class="button ${key === 'airport' ? 'primary' : 'blue-button'} full" href="${e(safeURL(asset.browser_download_url))}">${download} ${e(t('Download {project}', { project: PROJECTS[key].name }))}</a><p class="download-meta">${e(release.tag_name)} <span>·</span> ${formatBytes(asset.size)} <span>·</span> ${e(date(release.published_at))}</p>`
     : `<a class="button secondary full" href="${e(safeURL(release.html_url))}" target="_blank" rel="noopener noreferrer">${t('View release')} ${arrow}</a><p class="download-meta">${e(release.tag_name)} · ${t('No ready-to-download file is attached to this release.')}</p>`;
   if (state.stale) target.insertAdjacentHTML('beforeend', `<p class="cache-warning">${e(t('Cached data from {date}. Check GitHub for the latest version.', { date: date(state.time) }))}</p>`);
 }
@@ -40,12 +40,12 @@ function renderDetail() {
   const release = selectedRelease();
   detail.setAttribute('aria-busy', String(!state));
   if (!release) {
-    detail.innerHTML = `<div class="release-placeholder"><span class="empty-symbol">↗</span><h3>${t(state?.error ? 'GitHub is currently unavailable.' : 'No published releases yet.')}</h3><p>${e(state?.error ? errorMessage(state.error) : t('Release notes will appear here once published.'))}</p><a class="button secondary" href="${repoURL(PROJECTS[selected].repo)}/releases" target="_blank" rel="noopener noreferrer">${t('View on GitHub')} ${arrow}</a></div>`;
+    detail.innerHTML = `<div class="release-placeholder"><span class="empty-symbol" aria-hidden="true">${arrow}</span><h3>${t(state?.error ? 'GitHub is currently unavailable.' : 'No published releases yet.')}</h3><p>${e(state?.error ? errorMessage(state.error) : t('Release notes will appear here once published.'))}</p><a class="button secondary" href="${repoURL(PROJECTS[selected].repo)}/releases" target="_blank" rel="noopener noreferrer">${t('View on GitHub')} ${arrow}</a></div>`;
     return;
   }
   const files = releaseAssets(release);
   const outdated = Boolean(state.latest && release.id !== state.latest.id);
-  const notice = outdated ? `<aside class="outdated-notice"><strong>${t('Outdated')}</strong><p>${t('A newer release is available. This download is kept for reference.')}</p><a href="${e(safeURL(state.latest.html_url))}" target="_blank" rel="noopener noreferrer">${e(t('Get latest release ({version}) ↗', { version: state.latest.tag_name }))}</a></aside>` : '';
+  const notice = outdated ? `<aside class="outdated-notice"><strong>${t('Outdated')}</strong><p>${t('A newer release is available. This download is kept for reference.')}</p><a href="${e(safeURL(state.latest.html_url))}" target="_blank" rel="noopener noreferrer">${e(t('Get latest release ({version})', { version: state.latest.tag_name }))} ${arrow}</a></aside>` : '';
   const base = `${repoURL(PROJECTS[selected].repo)}/blob/${encodeURIComponent(release.tag_name)}/`;
   detail.innerHTML = `<div class="release-detail-heading"><div><p class="eyebrow">${e(PROJECTS[selected].name)} <span class="stable-label">STABLE</span></p><h3>${e(release.tag_name)} <span class="${outdated ? 'outdated-label' : 'latest-build-label'}">${t(outdated ? 'Outdated' : 'Latest')}</span></h3><p class="muted">${e(t('Published on {date}', { date: date(release.published_at) }))}</p></div><a class="icon-button" href="${e(safeURL(release.html_url))}" target="_blank" rel="noopener noreferrer" aria-label="${t('Open release on GitHub')}">${arrow}</a></div>${notice}<p class="release-original-note">${t('Release notes are shown as published on GitHub.')}</p><div class="release-markdown">${markdown(release.body, base)}</div><div class="release-files"><h4>${t('Downloads')} <span>${files.length}</span></h4>${files.length ? files.map(a => `<a class="file-link" href="${e(safeURL(a.browser_download_url))}">${download}<span>${e(a.name)}</span><small>${formatBytes(a.size)}</small></a>`).join('') : `<p class="muted">${t('No files for this version. Find the source code and details on GitHub.')}</p>`}</div>`;
 }

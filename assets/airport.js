@@ -3,7 +3,6 @@ import { checkGuideRelease, initGuideNavigation, initTheme } from './shared.js';
 initLanguage();
 initTheme();
 checkGuideRelease();
-initGuideNavigation();
 
 // Both platform guides remain readable when JavaScript is unavailable.
 const osSelect = document.querySelector('#airport-os');
@@ -17,6 +16,7 @@ if (osSelect) {
   osSelect.addEventListener('change', showPlatform);
   showPlatform();
 }
+initGuideNavigation();
 const status = document.querySelector('#airport-copy-status');
 for (const button of document.querySelectorAll('[data-airport-copy]')) {
   button.addEventListener('click', async () => {

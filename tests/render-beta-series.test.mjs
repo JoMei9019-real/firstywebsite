@@ -5,9 +5,11 @@ import { renderPage } from './helpers/render.mjs';
 test('version selection isolates downloads, search and counts and survives refresh and language changes', async context => {
   const run = (id, head_branch, created_at) => ({ id, head_branch, created_at, status: 'completed', conclusion: 'success', event: 'push', head_sha: `abc${id}`, display_title: `Change ${id}`, html_url: `https://github.com/JoMei9019-real/AirPort-RTW/actions/runs/${id}` });
   const runs = [run(1, '1.0.0-beta', '2026-10-01'), run(2, '1.0.0-beta', '2026-10-24'), run(3, 'beta-2.0.0', '2026-10-07'), run(5, '1.0.0-beta', '2026-10-25'), run(6, '1.0.0-beta', '2026-10-26')];
-  const artifacts = runs.map((run, index) => ({ id: run.id * 10, workflow_run: { id: run.id }, name: `AirPortRTW-${['1.0.2-beta.4', '1.1.0-beta.7', '2.0.0-beta.17', '1.3.0-beta.1', '1.3.0-beta.2'][index]}`, created_at: run.created_at, expires_at: '2099-01-01', size_in_bytes: 1000 }));
+  const artifacts = runs.map((run, index) => ({ id: run.id * 10, workflow_run: { id: run.id }, name: `AirPortRTW-${['1.0.2-beta.4', '1.1.0-beta.7', '2.0.0-beta.17', '1.3.2-beta.1', '1.3.2-beta.2'][index]}`, created_at: run.created_at, expires_at: '2099-01-01', size_in_bytes: 1000 }));
   let fail = false;
-  let stable = 'v1.2.1';
+  // A stale release response must not bring a superseded series back.
+  artifacts.push({ ...artifacts[0], id: 11, name: 'AirPortRTW-1.3.1-beta.5' });
+  let stable = 'v1.3.0';
   const page = await renderPage(context, 'beta/index.html', url => {
     if (fail) throw new Error('offline');
     if (url.endsWith('/releases/latest')) return { tag_name: stable, prerelease: false, draft: false };
@@ -17,11 +19,12 @@ test('version selection isolates downloads, search and counts and survives refre
   const select = version => filters.trigger('click', { target: { closest: () => ({ dataset: { version } }) } });
   const html = () => page.element('#build-list').innerHTML;
   const settle = async () => { for (let i = 0; i < 10; i++) await new Promise(setImmediate); };
-  assert.match(page.element('#series-heading').textContent, /1\.3\.0/);
+  assert.match(page.element('#series-heading').textContent, /1\.3\.2/);
   assert.equal(page.element('#series-release').hidden, true);
   assert.doesNotMatch(filters.innerHTML, /data-version="1\.(0\.2|1\.0)"/);
-  assert.match(html(), /AirPortRTW-1\.3\.0-beta\.1/);
-  assert.match(html(), /AirPortRTW-1\.3\.0-beta\.2/);
+  assert.doesNotMatch(filters.innerHTML, /data-version="1\.3\.1"/);
+  assert.match(html(), /AirPortRTW-1\.3\.2-beta\.1/);
+  assert.match(html(), /AirPortRTW-1\.3\.2-beta\.2/);
   assert.equal(page.element('#build-range').textContent, '2 of 2 builds · Newest first');
   page.element('#build-search').value = 'beta.1';
   page.element('#build-search').trigger('input');

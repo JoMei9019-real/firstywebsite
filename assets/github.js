@@ -75,10 +75,14 @@ export function isExpired(artifact, now = Date.now()) {
   return artifact.expired || Date.parse(artifact.expires_at) <= now;
 }
 export function betaBuilds(runs, artifacts) {
-  const eligible = runs.filter(r => /beta/i.test(r.head_branch || '') && r.status === 'completed' && r.conclusion === 'success' && r.event !== 'pull_request');
+  // A manually dispatched beta can come from a work branch (e.g. 2.0.0-beta.29).
+  // Only accept explicitly named beta packages there, never unrelated outputs.
+  const eligible = runs.filter(r => r.status === 'completed' && r.conclusion === 'success' &&
+    !/^pull_request/.test(r.event) && r.head_branch && !/^(main|master)$/i.test(r.head_branch));
   return eligible.map(run => ({
     run,
-    artifacts: artifacts.filter(a => a.workflow_run?.id === run.id && /^AirPortRTW[-_.]/i.test(a.name)),
+    artifacts: artifacts.filter(a => a.workflow_run?.id === run.id && /^AirPortRTW[-_.]/i.test(a.name) &&
+      (/beta/i.test(run.head_branch) || /^AirPortRTW[-_.]v?\d+\.\d+\.\d+[-_.]beta(?:[.\-_]|$)/i.test(a.name))),
   })).filter(build => build.artifacts.length)
     .sort((a, b) => Date.parse(b.run.created_at) - Date.parse(a.run.created_at));
 }

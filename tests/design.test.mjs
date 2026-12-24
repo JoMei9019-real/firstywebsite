@@ -50,3 +50,27 @@ test('each guide links to the same build throughout and its section links resolv
     }
   }
 });
+
+test('published download, checksum, hardware checker and beta fallback agree on stable releases', async () => {
+  const beta = await read('beta/index.html');
+  const compatibility = await read('assets/compatibility.js');
+  for (const [path, name, archive, tag] of [
+    ['airport-rtw', 'AirPort-RTW', 'AirPortRTW', '1.3.1'],
+    ['feixiao', 'Feixiao', 'Feixiao', '1.1.0'],
+  ]) {
+    const html = await read(path + '/index.html');
+    const zip = 'https://github.com/JoMei9019-real/' + name + '/releases/download/v' + tag + '/' + archive + '-' + tag + '.zip';
+    assert.ok(html.includes('data-guide-version="v' + tag + '"'));
+    assert.ok(html.includes('href="' + zip + '"'));
+    assert.ok(html.includes('href="' + zip + '.sha256"'));
+    assert.ok(compatibility.includes(name + ' ' + tag));
+    if (path === 'airport-rtw') assert.ok(beta.includes('data-stable="v' + tag + '"'));
+    for (const [, version] of html.matchAll(/\/(?:blob|releases\/tag)\/v([\d.]+)/g)) assert.equal(version, tag);
+    const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map(match => match[1]);
+    assert.equal(new Set(ids).size, ids.length);
+    for (const [, target] of html.matchAll(/(?:data-airport-copy|data-copy-target)="([^"]+)"/g)) assert.ok(ids.includes(target));
+    for (const [, fragment] of (await read('index.html')).matchAll(/href="([^/]+\/#\S+?)"/g)) {
+      if (fragment.startsWith(path + '/')) assert.ok(ids.includes(fragment.split('#')[1]));
+    }
+  }
+});

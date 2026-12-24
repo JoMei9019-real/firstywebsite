@@ -44,7 +44,7 @@ export function initCompatibility() {
       result.append(code);
     }
     const source = document.createElement('small');
-    source.textContent = t('Based on AirPort-RTW 1.3.0 and Feixiao 1.1.0.');
+    source.textContent = t('Based on AirPort-RTW 1.3.1 and Feixiao 1.1.0.');
     result.append(source);
   }
   model.addEventListener('change', render);

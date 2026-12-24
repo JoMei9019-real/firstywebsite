@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { betaVersion, betaSeries } from '../assets/github.js';
+import { betaVersion, betaSeries, betaBuilds, isReleasedBeta } from '../assets/github.js';
 
 test('actual artifact version separates series even when the development branch is reused', () => {
   const run = { id: 42, head_branch: '1.0.0-beta', created_at: '2026-10-24' };
@@ -29,4 +29,15 @@ test('each series orders builds by actual run date while retaining older and exp
   ]);
   assert.deepEqual(groups[0].builds.map(build => build.artifact.id), [2, 1]);
   assert.deepEqual(betaSeries([]), []);
+});
+
+test('versioned beta packages from work branches appear without exposing other artifacts', () => {
+  const run = { head_branch: 'work/2.0.0-awdl', event: 'workflow_dispatch', status: 'completed', conclusion: 'success' };
+  const runs = [run, { ...run, event: 'pull_request_target' }, { ...run, head_branch: 'main' }, { ...run, conclusion: 'failure' }]
+    .map((item, id) => ({ ...item, id }));
+  const files = runs.flatMap(({ id }) => ['2.0.0-beta.29', '2.0.0-debug', '1.3.1-beta.5', '2.0.0']
+    .map(version => ({ name: 'AirPortRTW-' + version, workflow_run: { id } })));
+  const series = betaSeries(betaBuilds(runs, files)).filter(group => !isReleasedBeta(group.version, 'v1.3.1'));
+  assert.deepEqual(series.map(group => group.version), ['2.0.0']);
+  assert.deepEqual(series[0].builds.map(entry => entry.artifact.name), ['AirPortRTW-2.0.0-beta.29']);
 });

@@ -45,7 +45,7 @@ test('checker follows the published hardware table and language without querying
     model.value = card;
     model.change();
     assert.equal(prompt.hidden, true);
-    assert.ok(result.text.includes('AirPort-RTW 1.3.0 and Feixiao 1.1.0'));
+    assert.ok(result.text.includes('AirPort-RTW 1.3.1 and Feixiao 1.1.0'));
     const ids = result.text.match(/10ec:\w+/g) || [];
     const row = guide.split('<tr>').find(row => row.split('</tr>')[0].includes(card));
     if (card === 'RTL8812AE') assert.deepEqual(ids, []);

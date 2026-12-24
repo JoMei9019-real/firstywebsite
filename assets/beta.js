@@ -1,4 +1,4 @@
-import { github, repoURL, betaBuilds, betaSeries, isExpired, isReleasedBeta, artifactURL, formatBytes } from './github.js';
+import { github, compareReleaseVersions, repoURL, betaBuilds, betaSeries, isExpired, isReleasedBeta, artifactURL, formatBytes } from './github.js';
 import { escapeHTML as e, safeURL, date, download, arrow, initTheme } from './shared.js';
 import { t, time, errorMessage, initLanguage } from './i18n.js';
 initLanguage();
@@ -7,14 +7,13 @@ const list = document.querySelector('#build-list');
 const status = document.querySelector('#beta-status');
 const filters = document.querySelector('#version-filters');
 const heading = document.querySelector('#series-heading');
-const summary = document.querySelector('#series-summary');
 const releaseLink = document.querySelector('#series-release');
 const search = document.querySelector('#build-search');
 const older = document.querySelector('#load-older');
 const refresh = document.querySelector('#refresh-builds');
 const range = document.querySelector('#build-range');
 let runs = [], artifacts = [], series = [], version = null, busy = false, page = 1, moreRuns = false, moreArtifacts = false;
-let lastSync = null, lastError = null, stableRelease = null;
+let lastSync = null, lastError = null, stableTag = filters.dataset.stable;
 const pageSize = 100;
 const root = repoURL('AirPort-RTW');
 const versionLabel = value => value === 'other' ? t('Other builds') : value;
@@ -26,17 +25,35 @@ function renderStatus() {
 }
 function renderFilters() {
   filters.setAttribute('aria-busy', 'false');
-  filters.innerHTML = series.length ? series.map(group => {
-    const latest = group.builds[0];
+  filters.hidden = series.length < 2;
+  filters.innerHTML = series.map(group => {
     const label = versionLabel(group.version);
-    const latestName = latest.artifact.name.replace(/^AirPortRTW[-_.]/i, '');
-    return `<button class="version-card ${version === group.version ? 'active' : ''}" data-version="${e(group.version)}" aria-pressed="${version === group.version}" aria-controls="build-list" aria-label="${e(t('Explore {version}', { version: label }))}"><span class="version-card-top"><span>${t(group.version === 'other' ? 'UNVERSIONED' : 'BETA SERIES')}</span><span class="version-check" aria-hidden="true">${version === group.version ? '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4 10-10"/></svg>' : ''}</span></span><strong>${e(label)}</strong><span class="version-latest">${t('Latest build:')} <span>${e(latestName)}</span></span><span class="version-card-bottom"><span>${buildCount(group.builds.length)}</span><span>${e(date(latest.artifact.created_at))}</span></span></button>`;
-  }).join('') : `<p class="muted">${t(lastError ? 'Could not load the builds.' : 'No current beta builds available.')}</p>`;
+    const active = version === group.version;
+    return `<button class="version-card ${active ? 'active' : ''}" data-version="${e(group.version)}" aria-pressed="${active}" aria-controls="build-list">
+      <span class="guide-sr-only">${t(group.version === 'other' ? 'UNVERSIONED' : 'BETA SERIES')}</span>
+      <strong>${e(label)}</strong> <span>${buildCount(group.builds.length)}</span>
+    </button>`;
+  }).join('');
 }
-function renderBuild({ run, artifact: a }, index) {
+function renderBuild({ run, artifact: a }, index, expanded) {
   const expired = isExpired(a);
-  const outdated = index > 0;
-  return `<article class="build-card"><div class="build-header"><div><div class="build-badges"><span class="release-badge">${e(versionLabel(version))}</span>${outdated ? `<span class="outdated-label">${t('Outdated')}</span>` : `<span class="latest-build-label">${t('Latest in series')}</span>`}<span class="build-branch">${t('Branch:')} ${e(run.head_branch)}</span></div><h3>${e(a.name)}</h3><div class="build-meta"><span>${e(date(a.created_at))}</span><span>·</span><span>${formatBytes(a.size_in_bytes)}</span><span>·</span><a href="${root}/commit/${e(run.head_sha)}" target="_blank" rel="noopener noreferrer">${e(run.head_sha?.slice(0, 7))} ${arrow}</a></div></div>${expired ? `<span class="expired-label">${t('Artifact expired')}</span>` : `<a class="button primary" href="${artifactURL(run.id, a.id)}" target="_blank" rel="noopener noreferrer">${download} ${t('Download artifact')}</a>`}</div><p class="build-commit"><strong>${t('Change:')}</strong> ${e(run.display_title || run.head_commit?.message?.split('\n')[0] || t('Build without a description'))}</p><div class="build-footer"><div>${t(expired ? 'Expired on' : 'Available until')} ${e(date(a.expires_at))} · ${t('GitHub sign-in required')}</div><a class="text-link" href="${e(safeURL(run.html_url))}" target="_blank" rel="noopener noreferrer">${t('View build & changes')} ${arrow}</a></div></article>`;
+  const title = run.display_title || run.head_commit?.message?.split('\n')[0] || t('Build without a description');
+  const label = index ? `<span class="outdated-label">${t('Outdated')}</span>` : `<span class="latest-build-label">${t('Latest in series')}</span>`;
+  const action = expired ? `<span class="expired-label">${t('Artifact expired')}</span>`
+    : `<a class="button ${index ? 'secondary' : 'primary'}" href="${artifactURL(run.id, a.id)}" target="_blank" rel="noopener noreferrer">${download} ${t('Download artifact')}</a>`;
+  return `<article class="build-card">
+    <div class="build-header"><div>
+      <div class="build-badges"><h3>${e(a.name)}</h3>${label}</div>
+      <p class="build-meta">${e(date(a.created_at))} · ${formatBytes(a.size_in_bytes)}</p>
+    </div>${action}</div>
+    <details data-build="${e(a.id)}"${expanded ? ' open' : ''}>
+      <summary>${t('Build details')}<span class="guide-sr-only">${e(a.name)}</span></summary>
+      <p>${e(title)}</p>
+      <div class="build-meta">${t('Branch:')} ${e(run.head_branch)} · <a href="${root}/commit/${e(run.head_sha)}" target="_blank" rel="noopener noreferrer">${e(run.head_sha?.slice(0, 7))} ${arrow}</a></div>
+      <div class="build-footer"><span>${t(expired ? 'Expired on' : 'Available until')} ${e(date(a.expires_at))} · ${t('GitHub sign-in required')}</span>
+      <a class="text-link" href="${e(safeURL(run.html_url))}" target="_blank" rel="noopener noreferrer">${t('View build & changes')} ${arrow}</a></div>
+    </details>
+  </article>`;
 }
 function render() {
   const query = search.value.toLowerCase().trim();
@@ -44,21 +61,26 @@ function render() {
   const entries = selected?.builds || [];
   const visible = entries.filter(({ run, artifact }) => `${run.display_title} ${run.head_sha} ${run.head_branch} ${artifact.name}`.toLowerCase().includes(query));
   heading.textContent = selected ? t('{version} beta builds', { version: versionLabel(version) }) : t('Beta builds');
-  releaseLink.hidden = Boolean(selected) || !stableRelease;
-  summary.textContent = selected ? t('{count} · Newest first', { count: buildCount(entries.length) }) : '';
+  releaseLink.hidden = Boolean(selected) || !stableTag;
+  search.disabled = !selected;
+  heading.hidden = !selected;
   list.setAttribute('aria-busy', 'false');
   if (lastError && !series.length) {
     list.innerHTML = `<div class="release-placeholder"><span class="empty-symbol" aria-hidden="true">${arrow}</span><h3>${t('Could not load the builds.')}</h3><p>${e(errorMessage(lastError))}</p><a class="button secondary" href="${root}/actions/workflows/native-build.yml" target="_blank" rel="noopener noreferrer">${t('Open GitHub Actions')} ${arrow}</a></div>`;
   } else if (!visible.length) {
     list.innerHTML = `<div class="release-placeholder"><span class="empty-symbol wifi-symbol" aria-hidden="true"></span><h3>${t(selected ? 'No matching builds.' : 'No current beta builds available.')}</h3><p>${t(selected ? 'Try a different search or version series.' : 'New beta series will appear here after a successful build.')}</p><a class="button secondary" href="${root}/actions/workflows/native-build.yml" target="_blank" rel="noopener noreferrer">${t('View workflow on GitHub')} ${arrow}</a></div>`;
-  } else list.innerHTML = visible.map(entry => renderBuild(entry, entries.indexOf(entry))).join('');
+  } else {
+    const expanded = new Set([...document.querySelectorAll('[data-build][open]')].map(el => el.dataset.build));
+    list.innerHTML = visible.map(entry => renderBuild(entry, entries.indexOf(entry), expanded.has(String(entry.artifact.id)))).join('');
+  }
+  range.hidden = !selected;
   older.hidden = !(moreRuns || moreArtifacts);
   range.textContent = t('{visible} of {total} builds · Newest first', { visible: visible.length, total: entries.length });
 }
 function mergeById(previous, next) {
   return [...new Map([...previous, ...next].map(item => [item.id, item])).values()];
 }
-async function load(force = false, append = false) {
+async function load({ force = false, append = false, background = false } = {}) {
   if (busy) return;
   busy = true; refresh.disabled = true; older.disabled = true;
   const nextPage = append ? page + 1 : 1;
@@ -68,14 +90,21 @@ async function load(force = false, append = false) {
   ];
   try {
     const [runResult, artifactResult, releaseResult] = await Promise.all([...queries, github('/AirPort-RTW/releases/latest', { force }).catch(() => null)]);
-    if (releaseResult?.data.tag_name && !releaseResult.data.draft && !releaseResult.data.prerelease) stableRelease = releaseResult.data;
-    runs = append ? mergeById(runs, runResult?.data.workflow_runs || []) : runResult.data.workflow_runs;
-    artifacts = append ? mergeById(artifacts, artifactResult?.data.artifacts || []) : artifactResult.data.artifacts;
-    if (runResult) moreRuns = runResult.data.workflow_runs.length === pageSize;
-    if (artifactResult) moreArtifacts = artifactResult.data.artifacts.length === pageSize;
-    page = nextPage;
+    const release = releaseResult?.data;
+    if (release?.tag_name && !release.draft && !release.prerelease &&
+        (!stableTag || compareReleaseVersions(release.tag_name, stableTag) > 0)) {
+      stableTag = release.tag_name;
+    }
+    const keepOlder = background && page > 1;
+    runs = append || keepOlder ? mergeById(runs, runResult?.data.workflow_runs || []) : runResult.data.workflow_runs;
+    artifacts = append || keepOlder ? mergeById(artifacts, artifactResult?.data.artifacts || []) : artifactResult.data.artifacts;
+    if (!keepOlder) {
+      if (runResult) moreRuns = runResult.data.workflow_runs.length === pageSize;
+      if (artifactResult) moreArtifacts = artifactResult.data.artifacts.length === pageSize;
+      page = nextPage;
+    }
     series = betaSeries(betaBuilds(runs, artifacts))
-      .filter(group => !isReleasedBeta(group.version, stableRelease?.tag_name));
+      .filter(group => !isReleasedBeta(group.version, stableTag));
     // Preserve the selection while its series is still visible.
     if (!series.some(group => group.version === version)) {
       const byDate = [...series].sort((a, b) => Date.parse(b.builds[0].run.created_at) - Date.parse(a.builds[0].run.created_at));
@@ -100,13 +129,19 @@ filters.addEventListener('click', event => {
   filters.querySelector(`[data-version="${version}"]`)?.focus();
 });
 search.addEventListener('input', render);
-refresh.addEventListener('click', () => load(true));
-older.addEventListener('click', () => load(false, true));
+refresh.addEventListener('click', () => load({ force: true }));
+older.addEventListener('click', () => load({ append: true }));
 document.addEventListener('languagechange', () => {
   renderStatus(); renderFilters();
   if (lastSync || lastError) render();
 });
 load();
-setInterval(() => { if (!document.hidden) load(); }, 10 * 60 * 1000);
-setInterval(() => { if (series.length && !document.hidden) render(); }, 60000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+setInterval(() => { if (!document.hidden) load({ background: true }); }, 10 * 60 * 1000);
+// Avoid replacing the focused row every minute when nothing has expired.
+setInterval(() => {
+  if (!document.hidden && artifacts.some(a => !a.expired && isExpired(a))) {
+    for (const artifact of artifacts) if (isExpired(artifact)) artifact.expired = true;
+    render();
+  }
+}, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) load({ background: true }); });

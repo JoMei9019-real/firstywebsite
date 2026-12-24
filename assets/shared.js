@@ -94,29 +94,52 @@ export async function checkGuideRelease() {
   }
 }
 
-// Track the section at the reading edge, including jumps via fragment links.
+// Fragment links work as a regular table of contents without JavaScript.
+// Keep old step, platform and help URLs addressable inside their new topics.
 export function initGuideNavigation() {
-  const links = [...document.querySelectorAll('.guide-sidebar nav a[href^="#"]')];
-  const sections = links.map(link => document.getElementById(link.hash.slice(1)));
+  const links = [...document.querySelectorAll('.guide-nav a')];
+  const panels = [...document.querySelectorAll('[data-guide-panel]')];
+  if (!panels.length) return;
+  const nav = document.querySelector('.guide-nav');
+  // Let a wrapped topic bar scroll offscreen at very large text sizes.
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(() => nav.classList.toggle('is-tall', nav.offsetHeight > 80)).observe(nav);
+  }
+  const layout = nav.closest('.guide-layout');
   const header = document.querySelector('.header');
-  let current = -1;
-  let queued = false;
-  function update() {
-    queued = false;
-    const edge = Math.max(header.getBoundingClientRect().bottom + 32, window.innerHeight * .25);
-    const next = sections.findLastIndex(section => section && section.getBoundingClientRect().top <= edge);
-    if (next === current) return;
-    links[current]?.removeAttribute('aria-current');
-    links[next]?.setAttribute('aria-current', 'location');
-    current = next;
+  function showTopic() {
+    const target = document.getElementById(location.hash.slice(1));
+    const section = target?.closest('[data-guide-panel]') || panels[0];
+    for (const panel of panels) panel.hidden = panel !== section;
+    for (const link of links) {
+      if (link.hash === '#' + section.id) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    }
+    const platform = target?.closest('[data-os-panel]');
+    if (platform) {
+      const select = document.querySelector('#airport-os');
+      select.value = platform.dataset.osPanel;
+      select.dispatchEvent(new Event('change'));
+    }
+    if (!target || !section.contains(target)) return;
+    const topic = target === section;
+    const disclosure = target.closest('details');
+    if (disclosure) disclosure.open = true;
+    const focus = topic ? section.querySelector('h2') : disclosure?.querySelector('summary') || target;
+    focus.focus({ preventScroll: true });
+    // On small screens the guide navigation stays within reach above
+    // the selected topic, even when arriving via an old fragment URL.
+    if (topic && layout.getBoundingClientRect().top >= header.getBoundingClientRect().bottom) return;
+    const destination = topic ? layout : target;
+    destination.scrollIntoView({ behavior: 'instant', block: 'start' });
   }
-  function schedule() {
-    if (queued) return;
-    queued = true;
-    requestAnimationFrame(update);
-  }
-  window.addEventListener('scroll', schedule, { passive: true });
-  window.addEventListener('resize', schedule);
-  document.addEventListener('languagechange', schedule);
-  update();
+  window.addEventListener('hashchange', showTopic);
+  nav.addEventListener('click', event => {
+    const link = event.target.closest('a');
+    if (link && link.hash === location.hash) {
+      event.preventDefault();
+      showTopic();
+    }
+  });
+  showTopic();
 }

@@ -48,6 +48,8 @@ export async function renderPage(context, page, payload) {
   }
   const htmlURL = new URL(`../../${page}`, import.meta.url);
   const html = await readFile(htmlURL, 'utf8');
+  const stable = html.match(/data-stable="([^"]+)"/);
+  if (stable) element('#version-filters').dataset.stable = stable[1];
   const entry = new URL(html.match(/<script type="module" src="([^"]+)"/)[1], htmlURL);
   await import(entry.href);
   const language = await import(new URL('./i18n.js', entry));

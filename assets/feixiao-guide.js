@@ -20,7 +20,6 @@ function updateProgress() {
     input.checked = completed.has(input.dataset.stepComplete);
     input.closest('.guide-step')?.classList.toggle('is-complete', input.checked);
   }
-  for (const link of document.querySelectorAll('[data-step-link]')) link.classList.toggle('is-complete', completed.has(link.dataset.stepLink));
   if (progress) progress.value = completed.size;
   if (progressLabel) progressLabel.textContent = t('{count} of 6 steps checked', { count: completed.size });
 }
